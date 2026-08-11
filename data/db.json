@@ -1,0 +1,29 @@
+{
+  "posts": [
+    {
+      "id": "1",
+      "title": "Getting Started with React",
+      "datetime": "August 10, 2026",
+      "body": "React is a JavaScript library for building user interfaces. It allows us to create reusable components and manage application state efficiently."
+    },
+    {
+      "id": "2",
+      "title": "Understanding React State",
+      "datetime": "August 9, 2026",
+      "body": "State allows React components to store and manage data that can change over time. The useState hook makes it easy to work with state in functional components."
+    },
+    {
+      "id": "3",
+      "title": "Why Learn JavaScript?",
+      "datetime": "August 8, 2026",
+      "body": "JavaScript is one of the most important technologies for web development. A strong understanding of JavaScript makes learning frameworks like React much easier."
+    },
+    {
+      "id": "4",
+      "title": "My Web Development Journey",
+      "body": "Learning web development takes consistency and practice. Building small projects is a great way to turn theoretical knowledge into practical skills",
+      "datetime": "August 11, 2026 3:46:42 PM"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

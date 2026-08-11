@@ -4,50 +4,42 @@ import Footer from './Footer';
 import Home from './Home';
 import NewPost from './NewPost';
 import PostPage from './PostPage';
+import EditPost from './EditPost';
 import About from './About';
 import Missing from './Missing';
 import { Route, Routes, useNavigate} from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {format} from 'date-fns';
+import api from './api/post';
 
 function App() {
-  const [posts,setPosts] = useState([
-    {
-      "id": 1,
-      "title": "Getting Started with React",
-      "datetime": "August 10, 2026",
-      "body": "React is a JavaScript library for building user interfaces. It allows us to create reusable components and manage application state efficiently."
-    },
-    {
-      "id": 2,
-      "title": "Understanding React State",
-      "datetime": "August 9, 2026",
-      "body": "State allows React components to store and manage data that can change over time. The useState hook makes it easy to work with state in functional components."
-    },
-    {
-      "id": 3,
-      "title": "Why Learn JavaScript?",
-      "datetime": "August 8, 2026",
-      "body": "JavaScript is one of the most important technologies for web development. A strong understanding of JavaScript makes learning frameworks like React much easier."
-    },
-    {
-      "id": 4,
-      "title": "My Web Development Journey",
-      "datetime": "August 7, 2026",
-      "body": "Learning web development takes consistency and practice. Building small projects is a great way to turn theoretical knowledge into practical skills."
-    },
-    {
-      "id": 5,
-      "title": "Understanding REST APIs",
-      "datetime": "August 6, 2026",
-      "body": "REST APIs allow applications to communicate using HTTP requests. Common operations include creating, reading, updating, and deleting resources."
-    }
-  ])
+  const [posts,setPosts] = useState([])
   const [search,setSearch] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [postTitle,setPostTitle] = useState('');
   const [postBody,setPostBody] = useState('');
+  const [editTitle,setEditTitle] = useState('');
+  const [editBody,setEditBody] = useState('');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const response = await api.get('/posts');
+        setPosts(response.data);
+      } catch(err) {
+        if(err.response){
+          console.log(err.response.data);
+          console.log(err.response.status);
+          console.log(err.response.headers);
+        } else{
+          console.log(`Error: ${err.message}`);
+        }   
+      }
+    }
+
+    fetchPosts();
+  }, [])
 
   useEffect(() => {
     const filteredResults = posts.filter(post =>
@@ -56,22 +48,46 @@ function App() {
     setSearchResults(filteredResults.reverse());
   },[posts,search])
 
-  const handleDelete = (id) =>{
-    const postList = posts.filter(post => post.id != id);
-    setPosts(postList);
-    navigate('/');
+  const handleEdit = async (id) =>{
+    const datetime = format(new Date(), 'MMMM dd, yyyy pp');
+    const updatePost = {id, title: editTitle, body: editBody, datetime};
+    try{
+      const response = await api.put(`/posts/${id}`, updatePost);
+      setPosts(posts.map(post => post.id === id ? {...response.data} : post));
+      setEditTitle('');
+      setEditBody('');
+      navigate('/');
+    } catch(err){
+      console.log(`Error: ${err.message}`);
+    }
   }
 
-  const handleSubmit = (e) =>{
+  const handleDelete = async (id) =>{
+    try{
+      await api.delete(`posts/${id}`);
+      const postList = posts.filter(post => post.id != id);
+      setPosts(postList);
+      navigate('/');
+    } catch(err) {
+      console.log(`Error: ${err.message}`);
+    }
+  }
+
+  const handleSubmit = async (e) =>{
     e.preventDefault();
     const id = posts.length ? posts[posts.length - 1].id + 1 : 1;
     const datetime = format(new Date(), 'MMMM dd, yyyy pp');
     const newPost = {id, title: postTitle, datetime, body: postBody};
-    const allPosts = [...posts, newPost];
-    setPosts(allPosts);
-    setPostTitle('');
-    setPostBody('');
-    navigate('/');
+    try{
+      const response = await api.post('/posts',newPost);
+      const allPosts = [...posts, response.data];
+      setPosts(allPosts);
+      setPostTitle('');
+      setPostBody('');
+      navigate('/');
+    } catch(err){
+      console.log(`Error: $(err.message)`);
+    }
   }
 
   return (
@@ -81,6 +97,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home posts={searchResults}/>} />
         <Route path="/post" element={<NewPost handleSubmit={handleSubmit} postTitle={postTitle} postBody={postBody} setPostTitle={setPostTitle} setPostBody={setPostBody}/>} />
+        <Route path="/edit/:id" element={<EditPost posts = {posts} handleEdit={handleEdit} editTitle={editTitle} editBody={editBody} setEditTitle={setEditTitle} setEditBody={setEditBody}/>} />
         <Route path="/post/:id" element={<PostPage posts={posts} handleDelete = {handleDelete}/>} />
         <Route path="/about" element={<About />} />
         <Route path="/missing" element={<Missing />} />
