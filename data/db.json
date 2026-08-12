@@ -21,8 +21,8 @@
     {
       "id": "4",
       "title": "My Web Development Journey",
-      "body": "Learning web development takes consistency and practice. Building small projects is a great way to turn theoretical knowledge into practical skills.",
-      "datetime": "August 11, 2026 9:03:04 PM"
+      "body": "Learning web development takes consistency and practice. Building small projects is a great way to turn theoretical knowledge into practical skills....",
+      "datetime": "August 12, 2026 11:11:14 AM"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
